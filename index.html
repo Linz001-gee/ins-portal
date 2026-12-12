@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>COCIS student portal</title>
+<meta name="claude:search" content="A phone-first student portal for 100 Level B.Sc. Information Systems students at Caleb University. It has a live countdown to the next lecture, a weekly timetable, downloadable course material PDFs for each course, an assignments page, and an About Information Systems page with diagrams, quotes and the department leaders. Frosted titanium light mode and obsidian dark mode with an indigo accent, styled like an iOS app.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: iOS-style app. Sticky frosted top bar, large-title pages of grouped glass cards, floating frosted tab bar. Frosted titanium light is the default; obsidian noir dark is chosen with the toggle. Electric indigo is the single accent. */
+:root{
+  color-scheme:light;
+  --bg:#e4e7ee; --bg-a:#f6f7fa; --bg-b:#d9dde7;
+  --fg:#11131a; --muted:#596074; --faint:#8a91a3;
+  --glass:rgba(255,255,255,.66); --glass-hi:rgba(255,255,255,.9); --fill:rgba(17,19,26,.055);
+  --hair:rgba(17,19,26,.09); --edge:rgba(255,255,255,.95);
+  --accent:#4b3df0; --accent-soft:rgba(75,61,240,.11); --grad-a:#4a3cf0; --grad-b:#7b6dff;
+  --on-accent:#ffffff; --ok:#0f7a56; --warn:#a15c00; --bad:#c0273a;
+  --shadow:0 1px 0 rgba(255,255,255,.7) inset,0 12px 32px rgba(40,50,80,.12),0 2px 6px rgba(40,50,80,.06);
+  --bar:rgba(236,238,244,.72);
+  --sheen1:rgba(255,255,255,.95); --sheen2:rgba(160,175,215,.38);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#050506; --bg-a:#0b0b10; --bg-b:#030304;
+  --fg:#f5f5fa; --muted:#a0a3b6; --faint:#6e7186;
+  --glass:rgba(28,28,38,.62); --glass-hi:rgba(40,40,54,.8); --fill:rgba(255,255,255,.07);
+  --hair:rgba(255,255,255,.09); --edge:rgba(255,255,255,.12);
+  --accent:#8f88ff; --accent-soft:rgba(143,136,255,.16); --grad-a:#5547ff; --grad-b:#7e72ff;
+  --on-accent:#ffffff; --ok:#43d6a0; --warn:#ffbf5c; --bad:#ff7384;
+  --shadow:0 1px 0 rgba(255,255,255,.06) inset,0 16px 40px rgba(0,0,0,.55);
+  --bar:rgba(8,8,12,.7);
+  --sheen1:rgba(110,96,255,.34); --sheen2:rgba(60,50,170,.2);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.45;
+  padding-block:0 130px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;min-height:100vh;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bar);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.ground{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 60% at 20% -10%,var(--sheen1),transparent 60%),
+    radial-gradient(90% 50% at 100% 30%,var(--sheen2),transparent 65%),
+    linear-gradient(180deg,var(--bg-a),var(--bg-b))}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+  padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));
+  background:var(--bar);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:.5px solid var(--hair)}
+.bar-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.mark{flex:none;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,var(--grad-a),var(--grad-b));display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px rgba(75,61,240,.35)}
+.bar .t{flex:1;min-width:0;line-height:1.2}
+.bar .t b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.round{flex:none;width:38px;height:38px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--fg)}
+
+.wrap{position:relative;z-index:1;max-width:640px;margin:0 auto}
+.view{display:flex;flex-direction:column;gap:18px;padding-top:14px;animation:rise .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.large{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1;padding:6px 4px 0}
+.sub{color:var(--muted);padding:0 4px;margin-top:-8px}
+.cap{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 8px}
+
+.card{background:var(--glass);border-radius:26px;box-shadow:var(--shadow);border:.5px solid var(--edge);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%)}
+.pad{padding:20px}
+.group{overflow:hidden;border-radius:22px}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;position:relative;min-width:0}
+.row+.row::before{content:"";position:absolute;top:0;left:62px;right:0;height:.5px;background:var(--hair)}
+.row.plain+.row.plain::before{left:16px}
+.ico{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:hsl(var(--h,250) 80% 55%/.14);color:hsl(var(--h,250) 70% 42%)}
+:root[data-theme="dark"] .ico{color:hsl(var(--h,250) 90% 74%);background:hsl(var(--h,250) 80% 60%/.2)}
+.ico svg{width:20px;height:20px}
+.grow{flex:1;min-width:0}
+.grow b{display:block;font-weight:600;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.grow span{display:block;font-size:13.5px;color:var(--muted)}
+.chev{flex:none;color:var(--faint);width:16px;height:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--fill);color:var(--muted)}
+.pill.live{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.pill.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.75)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;font-weight:600;background:var(--fill)}
+.btn.main{background:#fff;color:#2b1fd0}
+.btn:active,.row:active,.tab:active{transform:scale(.97)}
+.btn,.tab{transition:transform .15s}
+
+/* countdown hero */
+.hero{position:relative;overflow:hidden;border-radius:30px;padding:22px 20px 20px;color:#fff;border:.5px solid rgba(255,255,255,.3);
+  background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(150deg,var(--grad-a),#6b5dff 55%,#8f7dff);
+  box-shadow:0 22px 50px rgba(75,61,240,.38),0 1px 0 rgba(255,255,255,.4) inset}
+:root[data-theme="dark"] .hero{background:radial-gradient(120% 90% at 0% 0%,rgba(150,140,255,.32),transparent 55%),linear-gradient(150deg,#2c22b8,#4a3df0 60%,#6a5cff);box-shadow:0 22px 60px rgba(60,46,220,.45),0 1px 0 rgba(255,255,255,.18) inset}
+.hero .pill{background:rgba(255,255,255,.2);color:#fff}
+.hero .pill.live::before{background:#fff}
+.hero .code{font-size:14px;font-weight:700;letter-spacing:.08em;opacity:.85;margin-top:14px}
+.hero h2{font-size:26px;font-weight:750;letter-spacing:-.02em;line-height:1.15;margin-top:2px}
+.hero .meta{display:flex;flex-direction:column;gap:3px;margin-top:10px;font-size:14.5px;opacity:.92}
+.cdl{font-size:12px;font-weight:700;letter-spacing:.12em;opacity:.8;margin-top:18px}
+.cd{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
+.cd div{background:rgba(255,255,255,.16);border:.5px solid rgba(255,255,255,.28);border-radius:16px;padding:10px 4px 8px;text-align:center}
+.cd b{display:block;font-size:clamp(28px,9vw,40px);font-weight:750;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cd small{font-size:10.5px;font-weight:600;letter-spacing:.12em;opacity:.8}
+.hero .acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{padding:16px;border-radius:24px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.tile .big{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.tile span{font-size:13.5px;color:var(--muted)}
+
+/* segmented / chips */
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:3px;border-radius:13px;background:var(--fill)}
+.seg button{min-height:38px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--glass-hi);color:var(--fg);box-shadow:0 2px 8px rgba(20,25,50,.14)}
+:root[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.16)}
+.seg button i{display:block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin:1px auto -6px}
+.scroller{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;padding:0 16px;min-height:38px;border-radius:999px;background:var(--glass);border:.5px solid var(--edge);font-size:14px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.chip small{opacity:.7;font-weight:600;margin-left:6px}
+.search{display:flex;align-items:center;gap:10px;background:var(--fill);border-radius:14px;padding:0 14px;min-height:44px;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--fg);outline:none;min-height:44px}
+.search input::placeholder{color:var(--faint)}
+
+/* materials */
+.mhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 8px 0}
+.mhead b{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.mhead span{font-size:13.5px;color:var(--muted);text-align:right;white-space:nowrap}
+.rowlink{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.save{display:none;flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);place-items:center}
+body.can-save .save{display:grid}
+.save[disabled]{opacity:.5}
+.empty{padding:34px 20px;text-align:center;color:var(--muted)}
+.empty .ring{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.empty b{display:block;color:var(--fg);font-size:19px;font-weight:700;margin-bottom:4px}
+
+/* about */
+.def{font-size:19px;line-height:1.5;font-weight:500;letter-spacing:-.01em}
+.def em{font-style:normal;color:var(--accent);font-weight:700}
+.fig{padding:18px 14px 14px}
+.fig h3{font-size:17px;font-weight:700;padding:0 6px;letter-spacing:-.01em}
+.fig p.c{font-size:14px;color:var(--muted);padding:2px 6px 8px}
+.fig svg{display:block;width:100%;height:auto;max-width:420px;margin:0 auto}
+.s-t{fill:var(--fg);font-family:var(--font);font-weight:650}
+.s-m{fill:var(--muted);font-family:var(--font);font-weight:500}
+.s-line{stroke:var(--faint);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.s-acc{stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.s-node{fill:var(--glass-hi);stroke:var(--accent);stroke-width:1.6}
+.s-core{fill:url(#g1)}
+.legend{display:grid;gap:8px;padding:8px 6px 4px;font-size:14px;color:var(--muted)}
+.legend b{color:var(--fg);font-weight:650}
+.quote{padding:22px 20px;position:relative}
+.quote p.q{font-size:20px;line-height:1.4;font-weight:600;letter-spacing:-.015em}
+.quote .by{margin-top:14px;font-size:14px;color:var(--muted)}
+.quote .by b{color:var(--fg);font-weight:650}
+.quote .mk{font-size:54px;line-height:.5;color:var(--accent);font-weight:800;display:block;margin-bottom:10px;height:22px}
+.quote .src{font-size:12.5px;color:var(--faint);margin-top:4px}
+.note p+p{margin-top:12px}
+.note p{color:var(--fg);line-height:1.6}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{padding:8px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:14px;font-weight:600}
+.avatar{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(145deg,var(--grad-a),var(--grad-b))}
+.pdf{position:relative}
+
+/* tab bar */
+.tabs{position:fixed;z-index:25;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:30px;
+  background:var(--glass);border:.5px solid var(--edge);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border-radius:24px;font-size:11px;font-weight:600;color:var(--muted);min-height:54px;min-width:0}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--accent);background:var(--accent-soft)}
+.tab .bdg{position:absolute}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toast{position:fixed;z-index:40;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;transition:.25s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.view{animation:none}.pill.live::before{animation:none}.btn,.tab,.toast{transition:none}html{scroll-behavior:auto}}
+</style>
+
+</head>
+<body>
+<div class="ground"></div>
+<header class="bar"><div class="bar-in">
+  <div class="mark" id="mark"></div>
+  <div class="t"><b>COCIS · Information Systems</b><span>Caleb University, Imota · 100 Level</span></div>
+  <button class="round" id="theme" aria-label="Switch between light and dark mode"></button>
+</div></header>
+<div class="wrap"><main id="view" class="view"></main></div>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function pad(n){return (n<10?"0":"")+n}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+var P={
+ home:'<path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
+ time:'<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h3M13 14h3M8 17.5h3"/>',
+ book:'<path d="M5 4.5h10.5A3.5 3.5 0 0119 8v12H8.5A3.5 3.5 0 015 16.5z"/><path d="M5 16.5A3.5 3.5 0 018.5 13H19"/>',
+ task:'<rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M8.5 9.5l1.7 1.7 3.3-3.3M8.5 15.5h7"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>',
+ pin:'<path d="M12 21s6.5-5.7 6.5-10.8a6.5 6.5 0 10-13 0C5.5 15.3 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
+ user:'<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.6-3.8 3.7-6 7.5-6s6.9 2.2 7.5 6"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ doc:'<path d="M7 3.5h7l4.5 4.5v12a1 1 0 01-1 1H7a1 1 0 01-1-1v-15a1 1 0 011-1z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6"/>',
+ down:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+ sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/>',
+ moon:'<path d="M20 14.2A8.2 8.2 0 019.8 4a8.2 8.2 0 1010.2 10.2z"/>',
+ chip:'<rect x="7" y="7" width="10" height="10" rx="2.5"/><path d="M9.5 3.5v2M14.5 3.5v2M9.5 18.5v2M14.5 18.5v2M3.5 9.5h2M3.5 14.5h2M18.5 9.5h2M18.5 14.5h2"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+function ic(n,sz,cls){return '<svg class="i '+(cls||"")+'" viewBox="0 0 24 24"'+(sz?' style="width:'+sz+'px;height:'+sz+'px"':'')+' aria-hidden="true">'+P[n]+'</svg>'}
+$("#mark").innerHTML=ic("chip",20);
+
+/* ---------- data ---------- */
+var COURSES={
+ "COS 101":{t:"Introduction to Computer Science",l:"Dr Oduroye",h:255},
+ "GST 111":{t:"English",l:"Dr Deborah",h:28},
+ "GST 121":{t:"Character and Leadership 1",l:"Dr Paul",h:330},
+ "CYB 171":{t:"Introduction to Cyber Security",l:"Dr Fatai Seriki",h:195},
+ "PHY 101":{t:"Physics",l:"Dr Uba",h:215},
+ "PHY 107":{t:"Physics Laboratory",l:"Dr Olanipekun",h:172},
+ "STA 111":{t:"Statistics",l:"Dr John Fatokun",h:150},
+ "MTH 101":{t:"Mathematics",l:"Dr Adeyeye",h:42},
+ "SPORTS":{t:"Sports",l:"",h:100}
+};
+var MAT_COURSES=["COS 101","GST 111","GST 121","CYB 171","PHY 101","STA 111","MTH 101"];
+var TT=[
+ {d:1,s:"10:00",e:"12:00",c:"GST 111",v:"Multipurpose Hall"},
+ {d:1,s:"12:00",e:"13:00",c:"MTH 101",v:"Mass Comm AUD"},
+ {d:2,s:"10:00",e:"12:00",c:"PHY 101",v:"Mass Comm AUD"},
+ {d:3,s:"08:00",e:"09:45",c:"PHY 107",v:"PHY Lab"},
+ {d:3,s:"13:00",e:"16:00",c:"SPORTS",v:"Sports Field"},
+ {d:4,s:"08:00",e:"10:00",c:"STA 111",v:"Mass Comm AUD"},
+ {d:4,s:"10:00",e:"12:00",c:"GST 121",v:"Multipurpose Hall"},
+ {d:4,s:"12:00",e:"14:00",c:"COS 101",v:"Mass Comm AUD"},
+ {d:5,s:"08:00",e:"10:00",c:"CYB 171",v:"University Auditorium"}
+];
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+/* [course, title, note, file, pages, size in KB] */
+var MATS=[
+ ["COS 101","Lecture Note: Module 1","","cos101-lecture-note-module-1.pdf",13,481],
+ ["COS 101","Basic Elements of a Computer","","cos101-basic-elements-of-a-computer.pdf",19,623],
+ ["COS 101","Lecture 1b","Intro to Computer slides","cos101-lecture-1b.pdf",35,304],
+ ["COS 101","Lecture 4","Intro to Computer slides","cos101-lecture-4.pdf",26,283],
+ ["COS 101","Lecture 5","Intro to Computer slides","cos101-lecture-5.pdf",31,242],
+ ["COS 101","Exam Paper 2025/26","Practice paper, answers at the end","cos101-exam-paper-2025-26.pdf",4,9],
+ ["GST 111","Course Content","Topic list from Dr Deborah","gst111-course-content.pdf",2,57],
+ ["GST 111","English Pronunciation","","gst111-english-pronunciation.pdf",4,63],
+ ["GST 111","Grammatical Units of the English Language","","gst111-grammatical-units.pdf",16,366],
+ ["GST 121","Course Outline","Week by week topics","gst121-course-outline.pdf",1,58],
+ ["GST 121","Lecture Handout","","gst121-lecture-handout.pdf",38,493],
+ ["CYB 171","Lecture Note","","cyb171-lecture-note.pdf",84,817],
+ ["PHY 101","Units and Dimensions","","phy101-units-and-dimensions.pdf",14,300],
+ ["PHY 101","Space and Time","","phy101-space-and-time.pdf",19,261],
+ ["PHY 101","Vectors","","phy101-vectors.pdf",22,109],
+ ["PHY 101","Vector Differentiation","","phy101-vector-differentiation.pdf",6,772],
+ ["PHY 101","PHY 101 V","","phy101-v.pdf",8,189],  
+ ["PHY 101","Equations of Motion, Newton's Laws and Momentum","","phy101-equations-of-motion-newton-momentum.pdf",23,4243],
+ ["PHY 101","Work, Energy and Power","","phy101-work-energy-power.pdf",4,83],
+ ["PHY 101","Dynamics: Circular Motion I","","phy101-dynamics-circular-motion.pdf",16,89],
+ ["PHY 101","Gravitational Field","","phy101-gravitational-field.pdf",23,900],
+ ["STA 111","Descriptive Statistics Lecture Note","","sta111-descriptive-statistics.pdf",88,448],
+ ["MTH 101","Sets","Slides","mth101-sets.pdf",23,1468],
+ ["MTH 101","Real Numbers","","mth101-real-numbers.pdf",4,991],
+ ["MTH 101","Series and Sequences","","mth101-series-and-sequences.pdf",17,234],
+ ["MTH 101","Mathematical Induction","Slides","mth101-mathematical-induction.pdf",11,1184],
+ ["MTH 101","Discrete Mathematics and Its Applications, 8th ed.","Textbook by Kenneth Rosen","mth101-discrete-mathematics-rosen.pdf",1118,10155]
+];
+/* assignments: {c:"MTH 101",title:"",note:"",due:"2026-12-20T17:00"} */
+var ASSIGNMENTS=[];
+
+var PEOPLE=[
+ {n:"Dr Rasheed Ojo",r:"Head of Department, Information Systems",i:"RO"},
+ {n:"Ezeja Chidera Collins",r:"Head of Class (HOC)",i:"EC"},
+ {n:"Ojoacheone Favour Tilda",r:"Deputy Head of Class (Deputy HOC)",i:"OF"}
+];
+
+/* ---------- time helpers ---------- */
+function at(base,hm){var p=hm.split(":");return new Date(base.getFullYear(),base.getMonth(),base.getDate(),+p[0],+p[1])}
+function t12(hm){var p=hm.split(":"),h=+p[0],ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+p[1]+" "+ap}
+function nextClass(){
+  var now=new Date(),best=null;
+  for(var off=0;off<8;off++){
+    var base=new Date(now.getFullYear(),now.getMonth(),now.getDate()+off);
+    TT.forEach(function(x){
+      if(x.d!==base.getDay())return;
+      var s=at(base,x.s),e=at(base,x.e);
+      if(e>now&&(!best||s<best.s))best={x:x,s:s,e:e};
+    });
+  }
+  return best;
+}
+function cdHtml(ms){
+  var s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),c=s%60,o="";
+  if(d>0)o+='<div><b>'+pad(d)+'</b><small>DAYS</small></div>';
+  return o+'<div><b>'+pad(h)+'</b><small>HRS</small></div><div><b>'+pad(m)+'</b><small>MIN</small></div><div><b>'+pad(c)+'</b><small>SEC</small></div>';
+}
+function sizeText(kb){return kb>=1024?(kb/1024).toFixed(1)+" MB":kb+" KB"}
+
+/* ---------- theme ---------- */
+var root=document.documentElement;
+function isDark(){return root.getAttribute("data-theme")==="dark"}
+function paintTheme(){$("#theme").innerHTML=ic(isDark()?"sun":"moon",20)}
+(function(){var t=store("cocis-theme");if(t==="light"||t==="dark")root.setAttribute("data-theme",t)})();
+$("#theme").addEventListener("click",function(){
+  var n=isDark()?"light":"dark";root.setAttribute("data-theme",n);store("cocis-theme",n);paintTheme();
+});
+paintTheme();
+
+/* ---------- toast + downloads ---------- */
+var tt=null;
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},2600)}
+var dl=null;
+if(!(window.claude&&window.claude.use))document.body.classList.add("can-save");
+try{
+  if(window.claude&&window.claude.use){
+    window.claude.use("downloads").then(function(d){dl=d||null;document.body.classList.toggle("can-save",!!dl)}).catch(function(){});
+  }
+}catch(e){}
+function saveFile(file,name,btn){
+  if(!dl){var l=document.createElement("a");l.href="m/"+file;l.download=name;document.body.appendChild(l);l.click();l.remove();return}
+  btn.disabled=true;
+  fetch("m/"+file).then(function(r){if(!r.ok)throw new Error("x");return r.blob()})
+   .then(function(b){return dl.save({filename:name,data:b})})
+   .then(function(){toast("Saved")})
+   .catch(function(e){if(e&&e.code==="declined")return;toast("Could not save here. Use Open instead.")})
+   .then(function(){btn.disabled=false});
+}
+
+/* ---------- routing ---------- */
+var TABS=[["home","Home","home"],["timetable","Timetable","time"],["materials","Materials","book"],["assignments","Assignments","task"],["about","About","info"]];
+var tab="home",cdTimer=null;
+function paintTabs(){
+  $("#tabs").innerHTML=TABS.map(function(t){
+    return '<button class="tab '+(tab===t[0]?"on":"")+'" data-t="'+t[0]+'"'+(tab===t[0]?' aria-current="page"':'')+'>'+ic(t[2])+'<span>'+t[1]+'</span></button>';
+  }).join("");
+}
+$("#tabs").addEventListener("click",function(e){var b=e.target.closest("[data-t]");if(b)go(b.dataset.t)});
+function go(t){
+  tab=t;try{history.replaceState(null,"","#"+t)}catch(e){}
+  render();window.scrollTo(0,0);
+}
+function render(){
+  clearInterval(cdTimer);cdTimer=null;paintTabs();
+  var v=$("#view");v.style.animation="none";void v.offsetWidth;v.style.animation="";
+  ({home:renderHome,timetable:renderTimetable,materials:renderMaterials,assignments:renderAssignments,about:renderAbout})[tab]();
+}
+window.addEventListener("hashchange",function(){
+  var h=location.hash.slice(1);
+  if(h&&h!==tab&&TABS.some(function(t){return t[0]===h})){tab=h;render()}
+});
+$("#view").addEventListener("click",function(e){
+  var g=e.target.closest("[data-go]");
+  if(g){
+    if(g.dataset.course)matCourse=g.dataset.course;
+    go(g.dataset.go);
+  }
+});
+
+/* ---------- home ---------- */
+function greet(){var h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
+function classRow(x,state){
+  var c=COURSES[x.c];
+  return '<div class="row plain" style="--h:'+c.h+';'+(state==="done"?"opacity:.55":"")+'"><div class="ico">'+ic("clock")+'</div><div class="grow"><b>'+esc(x.c)+(c.t&&x.c!==c.t?' · '+esc(c.t):'')+'</b><span class="num">'+t12(x.s)+' – '+t12(x.e)+' · '+esc(x.v)+(c.l?' · '+esc(c.l):'')+'</span></div>'+(state==="now"?'<span class="pill live">Now</span>':'')+'</div>';
+}
+function renderHome(){
+  var nc=nextClass(),h='<h1 class="large">'+greet()+'</h1><p class="sub">B.Sc. Information Systems, 100 Level</p>';
+  if(nc){
+    var c=COURSES[nc.x.c],live=new Date()>=nc.s;
+    h+='<section class="hero"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill live">Live countdown</span><span class="pill">'+(live?"In progress":"Next lecture")+'</span></div>'
+     +'<div class="code">'+esc(nc.x.c)+'</div><h2>'+esc(c.t)+'</h2>'
+     +'<div class="meta"><span>'+DAYS[nc.x.d]+', <span class="num">'+t12(nc.x.s)+' – '+t12(nc.x.e)+'</span></span><span>'+esc(nc.x.v)+(c.l?' · '+esc(c.l):'')+'</span></div>'
+     +'<div class="cdl" id="cdl"></div><div class="cd" id="cd"></div>'
+     +(MAT_COURSES.indexOf(nc.x.c)>=0?'<div class="acts"><button class="btn main" data-go="materials" data-course="'+esc(nc.x.c)+'">Open '+esc(nc.x.c)+' materials</button></div>':'')
+     +'</section>';
+  }
+  var today=new Date().getDay(),list=TT.filter(function(x){return x.d===today}).sort(function(a,b){return a.s<b.s?-1:1});
+  h+='<div class="cap">Today</div>';
+  if(list.length){
+    var n=new Date();
+    h+='<div class="card group">'+list.map(function(x){var s=at(n,x.s),e=at(n,x.e);return classRow(x,n>=e?"done":n>=s?"now":"")}).join("")+'</div>';
+  }else h+='<div class="card empty"><b>No lectures today</b>Your next class is shown above.</div>';
+  h+='<div class="tiles"><button class="card tile" data-go="materials"><span>Course materials</span><div class="big num">'+MATS.length+'</div><span>files across '+MAT_COURSES.length+' courses</span></button>'
+   +'<button class="card tile" data-go="assignments"><span>Assignments</span><div class="big num">'+ASSIGNMENTS.length+'</div><span>'+(ASSIGNMENTS.length?'pending':'pending, all clear')+'</span></button></div>';
+  $("#view").innerHTML=h;
+  if(nc){
+    var tick=function(){
+      var now=new Date(),live=now>=nc.s,ms=(live?nc.e:nc.s)-now;
+      if(ms<=0){render();return}
+      $("#cd").innerHTML=cdHtml(ms);$("#cdl").textContent=live?"ENDS IN":"STARTS IN";
+    };
+    tick();cdTimer=setInterval(tick,1000);
+  }
+}
+
+/* ---------- timetable ---------- */
+var selDay=(function(){var d=new Date().getDay();return d>=1&&d<=5?d:1})();
+function renderTimetable(){
+  var today=new Date().getDay();
+  var h='<h1 class="large">Timetable</h1><p class="sub">Weekly lectures, venues and lecturers</p>'
+   +'<div class="seg" role="tablist">'+[1,2,3,4,5].map(function(d){return '<button role="tab" data-d="'+d+'" class="'+(d===selDay?"on":"")+'" aria-selected="'+(d===selDay)+'">'+DAYS[d].slice(0,3)+(d===today?'<i></i>':'')+'</button>'}).join("")+'</div>'
+   +'<div class="cap">'+DAYS[selDay]+(selDay===today?' · today':'')+'</div>';
+  var rows=TT.filter(function(x){return x.d===selDay}).sort(function(a,b){return a.s<b.s?-1:1});
+  if(rows.length){
+    var n=new Date();
+    h+='<div class="card group">'+rows.map(function(x){
+      var st="";if(selDay===today){var s=at(n,x.s),e=at(n,x.e);st=n>=e?"done":n>=s?"now":""}
+      return classRow(x,st);
+    }).join("")+'</div>';
+  }else h+='<div class="card empty"><b>No lectures</b>Nothing is scheduled for '+DAYS[selDay]+'.</div>';
+  h+='<div class="cap">Your lecturers</div><div class="card group">'+MAT_COURSES.concat(["PHY 107"]).map(function(k){
+    var c=COURSES[k];return '<div class="row" style="--h:'+c.h+'"><div class="ico">'+ic("user")+'</div><div class="grow"><b>'+esc(c.l)+'</b><span>'+esc(k)+' · '+esc(c.t)+'</span></div></div>';
+  }).join("")+'</div>';
+  $("#view").innerHTML=h;
+  $("#view").querySelectorAll("[data-d]").forEach(function(b){b.addEventListener("click",function(){selDay=+b.dataset.d;renderTimetable()})});
+}
+
+/* ---------- materials ---------- */
+var matCourse="All",matQ="";
+function matRow(m){
+  var c=COURSES[m[0]];
+  return '<div class="row" style="--h:'+c.h+'"><a class="rowlink" href="m/'+m[3]+'" target="_blank" rel="noopener"><div class="ico">'+ic("doc")+'</div>'
+   +'<div class="grow"><b>'+esc(m[1])+'</b><span class="num">'+(m[2]?esc(m[2])+' · ':'')+m[4]+(m[4]===1?' page':' pages')+' · '+sizeText(m[5])+'</span></div>'
+   +'<span class="chev">'+ic("chev",16)+'</span></a>'
+   +'<button class="save" data-file="'+m[3]+'" data-name="'+esc(m[0]+" - "+m[1]).replace(/[\\\/:*?"<>|]/g,"")+'.pdf" aria-label="Save '+esc(m[1])+'">'+ic("down",18)+'</button></div>';
+}
+function matList(){
+  var q=matQ.trim().toLowerCase(),out="";
+  var cs=matCourse==="All"?MAT_COURSES:[matCourse];
+  cs.forEach(function(k){
+    var items=MATS.filter(function(m){return m[0]===k&&(!q||(m[1]+" "+m[2]+" "+k+" "+COURSES[k].t).toLowerCase().indexOf(q)>=0)});
+    if(!items.length)return;
+    out+='<div class="mhead"><b>'+k+' · '+esc(COURSES[k].t)+'</b><span>'+esc(COURSES[k].l)+'</span></div><div class="card group">'+items.map(matRow).join("")+'</div>';
+  });
+  return out||'<div class="card empty"><div class="ring">'+ic("search",28)+'</div><b>No matches</b>Try a different word or choose another course.</div>';
+}
+function renderMaterials(){
+  var h='<h1 class="large">Materials</h1><p class="sub">Lecture notes, slides and past papers. Tap to open, or use the arrow to save.</p>'
+   +'<label class="search">'+ic("search",20)+'<input id="mq" type="search" placeholder="Search materials" value="'+esc(matQ)+'" autocomplete="off"></label>'
+   +'<div class="scroller" id="chips"></div><div id="mlist" style="display:flex;flex-direction:column;gap:14px"></div>';
+  $("#view").innerHTML=h;
+  function chips(){
+    $("#chips").innerHTML=["All"].concat(MAT_COURSES).map(function(k){
+      var n=k==="All"?MATS.length:MATS.filter(function(m){return m[0]===k}).length;
+      return '<button class="chip '+(matCourse===k?"on":"")+'" data-k="'+k+'">'+k+'<small class="num">'+n+'</small></button>';
+    }).join("");
+  }
+  chips();$("#mlist").innerHTML=matList();
+  $("#chips").addEventListener("click",function(e){var b=e.target.closest("[data-k]");if(!b)return;matCourse=b.dataset.k;chips();$("#mlist").innerHTML=matList()});
+  $("#mq").addEventListener("input",function(e){matQ=e.target.value;$("#mlist").innerHTML=matList()});
+  $("#mlist").addEventListener("click",function(e){var b=e.target.closest(".save");if(b)saveFile(b.dataset.file,b.dataset.name,b)});
+  var on=$("#chips .on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"});
+}
+
+/* ---------- assignments ---------- */
+function renderAssignments(){
+  var h='<h1 class="large">Assignments</h1><p class="sub">Work set by your lecturers</p>';
+  if(!ASSIGNMENTS.length){
+    h+='<div class="card empty" style="padding:44px 22px"><div class="ring">'+ic("check",30)+'</div><b>No pending assignments</b>You are all caught up. New assignments will appear here with their due dates.</div>';
+  }else{
+    h+='<div class="card group">'+ASSIGNMENTS.map(function(a){
+      var c=COURSES[a.c]||{h:255,t:""},due=new Date(a.due),days=Math.ceil((due-new Date())/864e5);
+      var st=days<0?"Overdue":days===0?"Due today":days===1?"Due tomorrow":"Due in "+days+" days";
+      return '<div class="row" style="--h:'+c.h+'"><div class="ico">'+ic("task")+'</div><div class="grow"><b>'+esc(a.title)+'</b><span>'+esc(a.c)+' · '+esc(due.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}))+(a.note?' · '+esc(a.note):'')+'</span></div><span class="pill '+(days<0?"":"live")+'">'+st+'</span></div>';
+    }).join("")+'</div>';
+  }
+  $("#view").innerHTML=h;
+}
+
+/* ---------- about ---------- */
+function figComponents(){
+  var cx=180,cy=150,R=108,names=["People","Process","Data","Software","Hardware"],o="";
+  var pts=names.map(function(_,i){var a=(-90+i*72)*Math.PI/180;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+  pts.forEach(function(p){o+='<line class="s-line" x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'"/>'});
+  o+='<circle class="s-core" cx="'+cx+'" cy="'+cy+'" r="46"/><text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" fill="#fff" font-family="var(--font)" font-weight="700" font-size="13">Information</text><text x="'+cx+'" y="'+(cy+14)+'" text-anchor="middle" fill="#fff" font-family="var(--font)" font-weight="700" font-size="13">system</text>';
+  pts.forEach(function(p,i){o+='<circle class="s-node" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="35"/><text class="s-t" x="'+p[0].toFixed(1)+'" y="'+(p[1]+4.5).toFixed(1)+'" text-anchor="middle" font-size="13">'+names[i]+'</text>'});
+  return '<svg viewBox="0 0 360 300" role="img" aria-label="An information system is made of five parts: people, process, data, software and hardware"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--grad-a)"/><stop offset="1" stop-color="var(--grad-b)"/></linearGradient></defs>'+o+'</svg>';
+}
+function figFlow(){
+  var xs=[5,97,189,281],lab=["Data","Process","Information","Action"],sub=["raw facts","sort, count","has meaning","decide, act"],o="";
+  xs.forEach(function(x,i){
+    o+='<rect class="s-node" x="'+x+'" y="38" width="74" height="58" rx="16"/><text class="s-t" x="'+(x+37)+'" y="64" text-anchor="middle" font-size="12.5">'+lab[i]+'</text><text class="s-m" x="'+(x+37)+'" y="81" text-anchor="middle" font-size="10">'+sub[i]+'</text>';
+    if(i<3)o+='<path class="s-acc" d="M'+(x+78)+' 67h10M'+(x+84)+' 62l5 5-5 5"/>';
+  });
+  o+='<path class="s-line" stroke-dasharray="4 5" d="M318 100v34H42v-34"/><path class="s-line" d="M37 107l5-7 5 7"/><text class="s-m" x="180" y="152" text-anchor="middle" font-size="11.5">feedback improves the next round</text>';
+  return '<svg viewBox="0 0 360 170" role="img" aria-label="Data is processed into information, which leads to action, and feedback returns to data">'+o+'</svg>';
+}
+function figVenn(){
+  return '<svg viewBox="0 0 360 215" role="img" aria-label="Information systems sit where business and technology overlap">'
+   +'<circle cx="132" cy="102" r="80" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="1.6"/>'
+   +'<circle cx="228" cy="102" r="80" fill="var(--accent)" fill-opacity=".14" stroke="var(--accent)" stroke-width="1.6"/>'
+   +'<text class="s-t" x="98" y="98" text-anchor="middle" font-size="14">Business</text><text class="s-m" x="98" y="116" text-anchor="middle" font-size="11">people, goals,</text><text class="s-m" x="98" y="130" text-anchor="middle" font-size="11">decisions</text>'
+   +'<text class="s-t" x="262" y="98" text-anchor="middle" font-size="14">Technology</text><text class="s-m" x="262" y="116" text-anchor="middle" font-size="11">computers,</text><text class="s-m" x="262" y="130" text-anchor="middle" font-size="11">networks, data</text>'
+   +'<text x="180" y="108" text-anchor="middle" fill="var(--accent)" font-family="var(--font)" font-weight="800" font-size="24">IS</text>'
+   +'<text class="s-t" x="180" y="204" text-anchor="middle" font-size="13">Information Systems</text></svg>';
+}
+function figLevels(){
+  var L=[["ESS","Executives · long-term plans",190,.95],["DSS","Managers · analysis",238,.72],["MIS","Managers · reports",286,.5],["TPS","Staff · daily transactions",334,.3]],o="";
+  L.forEach(function(l,i){
+    var y=8+i*54,x=180-l[2]/2;
+    o+='<rect x="'+x+'" y="'+y+'" width="'+l[2]+'" height="46" rx="14" fill="var(--accent)" fill-opacity="'+(.12+ (3-i)*0 + l[3]*.3).toFixed(2)+'" stroke="var(--accent)" stroke-opacity=".6" stroke-width="1.4"/>'
+     +'<text class="s-t" x="180" y="'+(y+20)+'" text-anchor="middle" font-size="14">'+l[0]+'</text><text class="s-m" x="180" y="'+(y+36)+'" text-anchor="middle" font-size="11">'+l[1]+'</text>';
+  });
+  return '<svg viewBox="0 0 360 228" role="img" aria-label="Four kinds of information system, from executive support at the top to transaction processing at the base">'+o+'</svg>';
+}
+function renderAbout(){
+  var h='<h1 class="large">Information Systems</h1><p class="sub">What the course is about, and who runs it</p>'
+  +'<section class="card pad"><p class="def">An <em>information system</em> is an organised set of <em>people, process, data, software and hardware</em> that collects, stores, processes and shares information, so an organisation can run its work and make better decisions.</p></section>'
+  +'<section class="card fig"><h3>The five parts</h3><p class="c">Remove any one and the system stops working as intended.</p>'+figComponents()
+  +'<div class="legend"><span><b>People</b> use, run and maintain the system.</span><span><b>Process</b> the steps and rules the work follows.</span><span><b>Data</b> the raw facts the system holds.</span><span><b>Software</b> the programs that handle the data.</span><span><b>Hardware</b> the devices and networks everything runs on.</span></div></section>'
+  +'<section class="card fig"><h3>From data to decisions</h3><p class="c">Data only becomes useful once it is processed into information.</p>'+figFlow()
+  +'<div class="legend"><span><b>Example:</b> a list of test scores is data. The class average is information. A lecturer who changes how they teach because of it is taking action.</span></div></section>'
+  +'<section class="card fig"><h3>Where it fits</h3><p class="c">Information Systems connects what organisations need with what technology can do.</p>'+figVenn()+'</section>'
+  +'<section class="card fig"><h3>Four kinds of system</h3><p class="c">Organisations use different systems at different levels.</p>'+figLevels()
+  +'<div class="legend"><span><b>TPS</b> transaction processing: records sales, payments and registrations.</span><span><b>MIS</b> management information: turns records into regular reports.</span><span><b>DSS</b> decision support: helps managers test options.</span><span><b>ESS</b> executive support: gives leaders a summary of the whole organisation.</span></div></section>'
+  +'<div class="cap">Words from computing pioneers</div>'
+  +quote("The Analytical Engine has no pretensions whatever to originate anything. It can do whatever we know how to order it to perform.","Ada Lovelace","1815–1852","Notes on the Analytical Engine, 1843")
+  +quote("We can only see a short distance ahead, but we can see plenty there that needs to be done.","Alan Turing","1912–1954","Computing Machinery and Intelligence, 1950")
+  +quote("The most dangerous phrase in the language is, “We've always done it this way.”","Grace Hopper","1906–1992","Widely attributed to her. The earliest report is a 1976 Computerworld interview.")
+  +'<div class="cap">A note for new students</div><section class="card pad note"><p>Welcome to Information Systems. Our field sits where people, business and technology meet. You will learn to build and manage the systems that organisations depend on, from databases and networks to the reports leaders use to decide.</p><p>Your first year builds the base: the basics of computing, numbers in Mathematics and Statistics, how the physical world behaves in Physics, staying safe online in Cyber Security, and writing and leading well through the GST courses.</p><p>Read the Materials before each class, check Assignments every week, and ask your lecturers early when something is unclear.</p></section>'
+  +'<div class="cap">Where it can take you</div><div class="tags"><span>Systems analyst</span><span>Business analyst</span><span>Database administrator</span><span>IT project manager</span><span>Data analyst</span><span>ERP consultant</span><span>Cybersecurity analyst</span><span>Web and app developer</span></div>'
+  +'<div class="cap">Department and class</div><div class="card group">'+PEOPLE.map(function(p){return '<div class="row"><div class="avatar">'+esc(p.i)+'</div><div class="grow"><b>'+esc(p.n)+'</b><span>'+esc(p.r)+'</span></div></div>'}).join("")+'</div>';
+  $("#view").innerHTML=h;
+}
+function quote(q,n,y,s){return '<section class="card quote"><span class="mk" aria-hidden="true">“</span><p class="q">'+esc(q)+'</p><div class="by"><b>'+esc(n)+'</b> · '+esc(y)+'</div><div class="src">'+esc(s)+'</div></section>'}
+
+/* ---------- boot ---------- */
+var h0=location.hash.slice(1);
+if(TABS.some(function(t){return t[0]===h0}))tab=h0;
+render();
+})();
+</script>
+
+</body>
+</html>
